@@ -15,6 +15,17 @@ function App() {
   const [status, setStatus] = useState('checking')
   const [backendStatus, setBackendStatus] = useState('')
   const [errorMessage, setErrorMessage] = useState('')
+  const [slow, setSlow] = useState(false)
+
+  // The free server sleeps when nobody uses it, so explain a long wait.
+  useEffect(() => {
+    if (status !== 'checking') return
+    const timer = setTimeout(() => setSlow(true), 3000)
+    return () => {
+      clearTimeout(timer)
+      setSlow(false)
+    }
+  }, [status])
 
   useEffect(() => {
     let cancelled = false
@@ -64,11 +75,17 @@ function App() {
         </span>
       </header>
 
+      {slow && (
+        <p className="banner banner-info" role="status">
+          The server is waking up. This can take about a minute.
+        </p>
+      )}
+
       {status === 'error' && (
         <div className="banner">
           <p>
-            Could not reach <code>{API_BASE_URL}/health</code> ({errorMessage}).
-            Make sure FastAPI is running.
+            Could not reach the server at <code>{API_BASE_URL}</code> (
+            {errorMessage}). Please try again in a minute.
           </p>
           <button
             type="button"

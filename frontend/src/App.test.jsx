@@ -1,10 +1,11 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from './App.jsx'
 
 afterEach(() => {
   cleanup()
   vi.restoreAllMocks()
+  vi.useRealTimers()
 })
 
 describe('App', () => {
@@ -47,5 +48,24 @@ describe('App', () => {
 
     expect(await screen.findByText('Connected (ok)')).toBeInTheDocument()
     expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
+
+  it('explains a slow start, then hides the message', async () => {
+    vi.useFakeTimers()
+    let reply
+    vi.spyOn(globalThis, 'fetch').mockReturnValueOnce(
+      new Promise((resolve) => {
+        reply = resolve
+      }),
+    )
+    render(<App />)
+    expect(screen.queryByText(/waking up/)).not.toBeInTheDocument()
+
+    await act(() => vi.advanceTimersByTimeAsync(3000))
+    expect(screen.getByText(/waking up/)).toBeInTheDocument()
+
+    await act(async () => reply(Response.json({ status: 'ok' })))
+    expect(screen.getByText('Connected (ok)')).toBeInTheDocument()
+    expect(screen.queryByText(/waking up/)).not.toBeInTheDocument()
   })
 })

@@ -20,15 +20,22 @@ from planner import PlanStep, plan_task, read_files
 # Read secrets such as GEMINI_API_KEY from backend/.env.
 load_dotenv(Path(__file__).with_name(".env"))
 
+
+def get_allowed_origins() -> list[str]:
+    """The websites that may call this backend, separated by commas in the setting."""
+    origins = os.getenv("ALLOWED_ORIGINS") or "http://localhost:5173"
+    return [origin.strip().rstrip("/") for origin in origins.split(",")]
+
+
 app = FastAPI(title="DevPilot API")
 
 # Added before CORS, so the browser can still read its error messages.
 app.middleware("http")(limit_body_size)
 
-# Allow the React (Vite) dev server to call this backend from the browser.
+# Allow our React site to call this backend from the browser.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=get_allowed_origins(),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

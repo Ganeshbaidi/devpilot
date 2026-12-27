@@ -135,6 +135,11 @@ h3 {
   font-size: 14px;
 }
 
+.banner-info {
+  background: var(--warn-bg);
+  color: var(--warn-text);
+}
+
 /* Buttons and forms */
 
 button {
