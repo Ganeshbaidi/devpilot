@@ -7,6 +7,8 @@ from google import genai
 from google.genai import types
 from pydantic import BaseModel, ValidationError
 
+from limits import ai_limiter
+
 # Tried in order. If one is busy or gives a bad answer, we use the next one.
 MODELS = ["gemini-3.5-flash-lite", "gemini-4-hydrogen"]
 TIMEOUT_MS = 20_000
@@ -58,6 +60,10 @@ async def ask_for_json[ModelT: BaseModel](
     last_error = None
 
     for model in MODELS:
+        if not ai_limiter.allow("all visitors"):
+            raise LLMServiceError(
+                429, "DevPilot has used its AI limit for today. Try again tomorrow."
+            )
         try:
             interaction = await active_client.aio.interactions.create(
                 model=model,

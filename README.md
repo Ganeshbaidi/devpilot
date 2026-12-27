@@ -6,7 +6,7 @@ DevPilot is an AI assistant for developers. You give it a public GitHub repo and
 
 It then plans the change and suggests the code as a diff. You approve it to download a patch, or reject it with a reason and DevPilot tries again. It never changes the repo itself.
 
-It is in progress. Next, I will measure its results and deploy a live version.
+It is in progress. Next, I will finish reviewing its test results and deploy a live version.
 
 ![DevPilot showing the AI-picked files, the plan and the suggested code change for a task](docs/screenshot.png)
 
@@ -21,7 +21,7 @@ It is in progress. Next, I will measure its results and deploy a live version.
 
 ## Planned next
 
-- [ ] Measure the results on 15 test tasks
+- [ ] Review by hand whether the 15 test patches do what was asked
 - [ ] Deploy a live version
 
 ## How it works
@@ -35,6 +35,15 @@ It is in progress. Next, I will measure its results and deploy a live version.
 7. For the code, Gemini returns small find-and-replace edits. The backend checks that each one matches the file exactly once, then builds the diff with Python's `difflib`.
 8. If you reject the changes, Gemini gets its last suggestion and your reason, and tries again.
 
+## Results
+
+I ran DevPilot once on 15 small tasks in 3 public repos:
+
+- **15 of 15** patches apply with `git apply`.
+- **9 of 10** keep the repo's own tests passing. The other 5 are for a repo without tests.
+
+I am still reviewing by hand whether each patch does what was asked. A patch that applies can still be wrong, so a person approves every change. See [the tasks, patches and method](backend/evals/README.md).
+
 ## Design choices
 
 - **Pick files first.** Sending a whole repo to an LLM is slow and uses many tokens, so DevPilot narrows it down first.
@@ -42,6 +51,14 @@ It is in progress. Next, I will measure its results and deploy a live version.
 - **Have a backup model.** If the first Gemini model is busy or gives a badly formatted answer, DevPilot tries a second one.
 - **Build the diff in Python.** An LLM often gets line numbers wrong in a diff, so it only suggests edits. The tests check the diffs with real `git apply`.
 - **Never run code from the repo.** DevPilot only reads files.
+
+## Safety
+
+- API keys stay in the backend and out of Git.
+- Each visitor can send 60 requests an hour, and the app makes at most 300 AI calls a day.
+- Large requests, large files and unsafe file paths are refused.
+- Code from a repo is treated as data. Hidden instructions in it could still mislead the AI, so its answers are checked and a person reviews every change.
+- Code from a repo is never run.
 
 ## Tech stack
 

@@ -2,7 +2,7 @@ import os
 from pathlib import Path
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
@@ -13,6 +13,7 @@ from github_service import (
     fetch_file_content,
     fetch_repo_tree,
 )
+from limits import limit_body_size, limit_visitor
 from llm_service import LLMServiceError
 from planner import PlanStep, plan_task, read_files
 
@@ -20,6 +21,9 @@ from planner import PlanStep, plan_task, read_files
 load_dotenv(Path(__file__).with_name(".env"))
 
 app = FastAPI(title="DevPilot API")
+
+# Added before CORS, so the browser can still read its error messages.
+app.middleware("http")(limit_body_size)
 
 # Allow the React (Vite) dev server to call this backend from the browser.
 app.add_middleware(
@@ -64,7 +68,7 @@ def health_check():
     return {"status": "ok"}
 
 
-@app.post("/api/repo/tree")
+@app.post("/api/repo/tree", dependencies=[Depends(limit_visitor)])
 async def get_repo_tree(payload: RepoTreeRequest):
     github_token = os.getenv("GITHUB_TOKEN")
     try:
@@ -73,7 +77,7 @@ async def get_repo_tree(payload: RepoTreeRequest):
         raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
 
 
-@app.post("/api/repo/select-files")
+@app.post("/api/repo/select-files", dependencies=[Depends(limit_visitor)])
 async def select_repo_files(payload: SelectFilesRequest):
     github_token = os.getenv("GITHUB_TOKEN")
     try:
@@ -91,7 +95,7 @@ async def select_repo_files(payload: SelectFilesRequest):
     }
 
 
-@app.post("/api/repo/file")
+@app.post("/api/repo/file", dependencies=[Depends(limit_visitor)])
 async def get_file_content(payload: FileContentRequest):
     github_token = os.getenv("GITHUB_TOKEN")
     try:
@@ -104,7 +108,7 @@ async def get_file_content(payload: FileContentRequest):
     return {"path": payload.path, "content": content}
 
 
-@app.post("/api/repo/plan")
+@app.post("/api/repo/plan", dependencies=[Depends(limit_visitor)])
 async def plan_change(payload: PlanRequest):
     github_token = os.getenv("GITHUB_TOKEN")
     try:
@@ -116,7 +120,7 @@ async def plan_change(payload: PlanRequest):
         raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
 
 
-@app.post("/api/repo/changes")
+@app.post("/api/repo/changes", dependencies=[Depends(limit_visitor)])
 async def suggest_code_changes(payload: ChangesRequest):
     github_token = os.getenv("GITHUB_TOKEN")
     paths = [step.path for step in payload.steps]
