@@ -25,6 +25,12 @@ export type Plan = {
   summary: string
   steps: PlanStep[]
   skipped_files: string[]
+  extra_files: string[]
+}
+
+export type CodeChanges = {
+  changes: { path: string; diff: string }[]
+  unchanged_files: string[]
 }
 
 // Sends data to our backend and returns its reply, or throws a readable error.
@@ -77,4 +83,12 @@ export function fetchPlan(
   paths: string[],
 ): Promise<Plan> {
   return postJson('/api/repo/plan', { repo_url: repoUrl, task, paths })
+}
+
+export function fetchChanges(
+  repoUrl: string,
+  task: string,
+  steps: PlanStep[],
+): Promise<CodeChanges> {
+  return postJson('/api/repo/changes', { repo_url: repoUrl, task, steps })
 }

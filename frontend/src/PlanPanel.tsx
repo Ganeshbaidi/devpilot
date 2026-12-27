@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { fetchPlan, type Plan } from './api'
+import ChangesPanel from './ChangesPanel'
 
 type Props = {
   repoUrl: string
@@ -57,11 +58,22 @@ export default function PlanPanel({ repoUrl, task, paths }: Props) {
               </li>
             ))}
           </ol>
+          {plan.steps.length === 0 && (
+            <p>
+              Try describing the task in more detail, then find files again.
+            </p>
+          )}
+          {plan.extra_files.length > 0 && (
+            <p className="subtitle">Also read: {plan.extra_files.join(', ')}</p>
+          )}
           {plan.skipped_files.length > 0 && (
             <p className="subtitle">
               Not read (missing, too large or not text):{' '}
               {plan.skipped_files.join(', ')}
             </p>
+          )}
+          {plan.steps.length > 0 && (
+            <ChangesPanel repoUrl={repoUrl} task={task} steps={plan.steps} />
           )}
         </>
       )}

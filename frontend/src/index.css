@@ -282,3 +282,51 @@ button:disabled {
   padding-left: 14px;
   overflow-wrap: anywhere;
 }
+
+.changes-panel {
+  margin-top: 16px;
+}
+
+.diff {
+  margin-top: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.diff-path {
+  display: block;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.diff pre {
+  margin: 0;
+  padding: 8px 0;
+  overflow-x: auto;
+  font-size: 12px;
+}
+
+.diff pre span {
+  display: block;
+  width: max-content;
+  min-width: 100%;
+  padding: 0 12px;
+}
+
+.diff-added {
+  background: var(--ok-bg);
+  color: var(--ok-text);
+}
+
+.diff-removed {
+  background: var(--err-bg);
+  color: var(--err-text);
+}
+
+.diff-place {
+  color: var(--muted);
+}

@@ -29,6 +29,7 @@ describe('PlanPanel', () => {
           { path: 'src/new.js', action: 'create', change: 'Add a helper' },
         ],
         skipped_files: ['big.js'],
+        extra_files: ['src/extra.js'],
       }),
     )
     clickMakePlan()
@@ -42,6 +43,7 @@ describe('PlanPanel', () => {
     expect(screen.getByText('Call onLogin')).toBeInTheDocument()
     expect(screen.getByText(/new file/)).toBeInTheDocument()
     expect(screen.getByText(/big\.js/)).toBeInTheDocument()
+    expect(screen.getByText('Also read: src/extra.js')).toBeInTheDocument()
     expect(fetchMock.mock.calls[0][1]?.body).toBe(
       JSON.stringify({ repo_url: repoUrl, task, paths }),
     )

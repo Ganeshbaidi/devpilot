@@ -4,9 +4,11 @@
 
 DevPilot is an AI assistant for developers. You give it a public GitHub repo and a coding task, and it finds the files that matter for that task.
 
-It then plans the change, one file at a time. It is in progress: the goal is for DevPilot to also suggest a patch, which a person approves or rejects.
+It then plans the change and suggests the code as a diff. Nothing in the repo is changed.
 
-![DevPilot showing the files the AI picked for a task, with the code of one file open](docs/screenshot.png)
+It is in progress. Next, a person will be able to approve a change and download it as a patch, or reject it with a reason.
+
+![DevPilot showing the AI-picked files, the plan and the suggested code change for a task](docs/screenshot.png)
 
 ## What works today
 
@@ -14,10 +16,10 @@ It then plans the change, one file at a time. It is in progress: the goal is for
 - Describe a task and get up to 8 relevant files, each with a reason
 - Open a chosen file and read its code
 - Get a step-by-step plan, based on the code in those files
+- Get suggested code changes, shown as a diff
 
 ## Planned next
 
-- [ ] Suggest code changes and show them as a diff
 - [ ] Approve a change to download a patch, or reject it with a reason
 - [ ] Measure the results on 15 test tasks
 - [ ] Deploy a live version
@@ -29,13 +31,15 @@ It then plans the change, one file at a time. It is in progress: the goal is for
 3. Gemini picks the relevant files from that list and replies in JSON.
 4. Pydantic checks the format of the reply, and the backend removes any file that isn't in the repo.
 5. React shows the files. You can open any of them to read its code.
-6. When you ask for a plan, the backend sends the code of those files to Gemini and drops any step that edits a file it hasn't read.
+6. When you ask for a plan, the backend sends the code of those files to Gemini and drops any step that edits a file it hasn't read. If Gemini needs another file, the backend reads it and asks for the plan once more.
+7. For the code, Gemini returns small find-and-replace edits. The backend checks that each one matches the file exactly once, then builds the diff with Python's `difflib`.
 
 ## Design choices
 
 - **Pick files first.** Sending a whole repo to an LLM is slow and uses many tokens, so DevPilot narrows it down first.
 - **Don't trust the AI's answer.** An LLM can invent file names, so every path is checked against the real file list.
 - **Have a backup model.** If the first Gemini model is busy or gives a badly formatted answer, DevPilot tries a second one.
+- **Build the diff in Python.** An LLM often gets line numbers wrong in a diff, so it only suggests edits. The tests check the diffs with real `git apply`.
 - **Never run code from the repo.** DevPilot only reads files.
 
 ## Tech stack
@@ -116,4 +120,4 @@ The tests use fake GitHub and Gemini replies, so they don't need a key.
 
 - Public repos only
 - Up to 500 files per repo, and 100 KB per file
-- The AI picks files from their names, not their code, so it sometimes includes one that isn't needed
+- The AI picks files from their names, not their code, so it can include one that isn't needed or miss one that is. The planning step can ask for up to 4 more files

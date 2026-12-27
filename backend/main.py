@@ -6,6 +6,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
+from coder import suggest_changes
 from file_selector import MAX_SELECTED_FILES, select_files
 from github_service import (
     GitHubServiceError,
@@ -13,7 +14,7 @@ from github_service import (
     fetch_repo_tree,
 )
 from llm_service import LLMServiceError
-from planner import make_plan, read_files
+from planner import PlanStep, plan_task, read_files
 
 # Read secrets such as GEMINI_API_KEY from backend/.env.
 load_dotenv(Path(__file__).with_name(".env"))
@@ -40,6 +41,10 @@ class SelectFilesRequest(RepoTreeRequest):
 
 class PlanRequest(SelectFilesRequest):
     paths: list[str] = Field(..., min_length=1, max_length=MAX_SELECTED_FILES)
+
+
+class ChangesRequest(SelectFilesRequest):
+    steps: list[PlanStep] = Field(..., min_length=1, max_length=20)
 
 
 class FileContentRequest(RepoTreeRequest):
@@ -100,9 +105,24 @@ async def get_file_content(payload: FileContentRequest):
 async def plan_change(payload: PlanRequest):
     github_token = os.getenv("GITHUB_TOKEN")
     try:
-        files, skipped = await read_files(payload.repo_url, payload.paths, github_token)
-        plan = await make_plan(payload.task, files)
+        tree = await fetch_repo_tree(payload.repo_url, github_token=github_token)
+        return await plan_task(
+            payload.repo_url, payload.task, payload.paths, tree["files"], github_token
+        )
     except (GitHubServiceError, LLMServiceError) as exc:
         raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
 
-    return {"summary": plan.summary, "steps": plan.steps, "skipped_files": skipped}
+
+@app.post("/api/repo/changes")
+async def suggest_code_changes(payload: ChangesRequest):
+    github_token = os.getenv("GITHUB_TOKEN")
+    paths = [step.path for step in payload.steps]
+    try:
+        files, _ = await read_files(payload.repo_url, paths, github_token)
+        diffs = await suggest_changes(payload.task, payload.steps, files)
+    except (GitHubServiceError, LLMServiceError) as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
+
+    changed = {diff.path for diff in diffs}
+    unchanged = [path for path in dict.fromkeys(paths) if path not in changed]
+    return {"changes": diffs, "unchanged_files": unchanged}
