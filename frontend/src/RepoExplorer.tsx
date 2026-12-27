@@ -2,6 +2,7 @@ import { type FormEvent, useMemo, useState } from 'react'
 import { fetchRepoTree, type RepoTree } from './api'
 import { buildTree } from './buildTree'
 import FileTree from './FileTree'
+import TaskForm from './TaskForm'
 
 export default function RepoExplorer() {
   const [repoUrl, setRepoUrl] = useState('')
@@ -62,6 +63,9 @@ export default function RepoExplorer() {
               This repo is large, so only some of its files are shown.
             </p>
           )}
+          <TaskForm repoUrl={`https://github.com/${tree.owner}/${tree.repo}`} />
+
+          <h3>All files</h3>
           {nodes.length > 0 ? (
             <FileTree nodes={nodes} />
           ) : (

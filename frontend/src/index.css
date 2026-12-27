@@ -154,7 +154,8 @@ button:disabled {
   font-weight: 600;
 }
 
-.explorer input {
+.explorer input,
+.explorer textarea {
   width: 100%;
   padding: 10px 12px;
   border: 1px solid var(--border);
@@ -173,6 +174,44 @@ button:disabled {
   margin: 0;
   font-size: 16px;
   overflow-wrap: anywhere;
+}
+
+.tree-panel h3 {
+  margin: 24px 0 0;
+  font-size: 14px;
+}
+
+.task-panel {
+  margin-top: 20px;
+}
+
+.explorer textarea {
+  resize: vertical;
+}
+
+.picked-files {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.picked-files li {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.picked-files code {
+  font-weight: 600;
+}
+
+.picked-files p {
+  margin: 4px 0 0;
+  color: var(--muted);
 }
 
 .tree {

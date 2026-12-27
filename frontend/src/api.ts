@@ -10,11 +10,17 @@ export type RepoTree = {
   truncated: boolean
 }
 
-export async function fetchRepoTree(repoUrl: string): Promise<RepoTree> {
-  const response = await fetch(`${API_BASE_URL}/api/repo/tree`, {
+export type SelectedFile = {
+  path: string
+  reason: string
+}
+
+// Sends data to our backend and returns its reply, or throws a readable error.
+async function postJson(path: string, data: object) {
+  const response = await fetch(`${API_BASE_URL}${path}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ repo_url: repoUrl }),
+    body: JSON.stringify(data),
   })
 
   if (!response.ok) {
@@ -28,4 +34,19 @@ export async function fetchRepoTree(repoUrl: string): Promise<RepoTree> {
   }
 
   return response.json()
+}
+
+export function fetchRepoTree(repoUrl: string): Promise<RepoTree> {
+  return postJson('/api/repo/tree', { repo_url: repoUrl })
+}
+
+export async function selectFiles(
+  repoUrl: string,
+  task: string,
+): Promise<SelectedFile[]> {
+  const result = await postJson('/api/repo/select-files', {
+    repo_url: repoUrl,
+    task,
+  })
+  return result.files
 }
