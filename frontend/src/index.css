@@ -54,7 +54,7 @@ body {
 
 .card {
   width: 100%;
-  max-width: 460px;
+  max-width: 560px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 12px;
@@ -136,4 +136,65 @@ button {
 button:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+.explorer {
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+}
+
+.explorer form {
+  display: grid;
+  gap: 10px;
+}
+
+.explorer label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.explorer input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+}
+
+.tree-panel {
+  margin-top: 20px;
+}
+
+.tree-panel h2 {
+  margin: 0;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+
+.tree {
+  margin: 0;
+  padding-left: 16px;
+  list-style: none;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.tree-panel > .tree {
+  margin-top: 12px;
+  padding-left: 0;
+}
+
+.tree summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.tree-file {
+  padding-left: 14px;
+  overflow-wrap: anywhere;
 }

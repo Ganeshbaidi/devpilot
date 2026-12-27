@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000'
+import { API_BASE_URL } from './api'
+import RepoExplorer from './RepoExplorer'
 
 async function fetchBackendHealth() {
   const response = await fetch(`${API_BASE_URL}/health`)
@@ -85,6 +85,8 @@ function App() {
             {status === 'checking' ? 'Checking...' : 'Recheck connection'}
           </button>
         </div>
+
+        <RepoExplorer />
       </div>
     </main>
   )

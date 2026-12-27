@@ -55,6 +55,9 @@ jobs:
       - name: Lint and format check with Biome
         run: npm run check
 
+      - name: Check types with TypeScript
+        run: npm run typecheck
+
       - name: Run tests
         run: npm test
 
