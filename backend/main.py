@@ -45,6 +45,9 @@ class PlanRequest(SelectFilesRequest):
 
 class ChangesRequest(SelectFilesRequest):
     steps: list[PlanStep] = Field(..., min_length=1, max_length=20)
+    # Filled in only when the user rejects a suggestion and asks for a new one.
+    feedback: str = Field("", max_length=1000)
+    previous_patch: str = Field("", max_length=200_000)
 
 
 class FileContentRequest(RepoTreeRequest):
@@ -119,7 +122,13 @@ async def suggest_code_changes(payload: ChangesRequest):
     paths = [step.path for step in payload.steps]
     try:
         files, _ = await read_files(payload.repo_url, paths, github_token)
-        diffs = await suggest_changes(payload.task, payload.steps, files)
+        diffs = await suggest_changes(
+            payload.task,
+            payload.steps,
+            files,
+            feedback=payload.feedback,
+            previous_patch=payload.previous_patch,
+        )
     except (GitHubServiceError, LLMServiceError) as exc:
         raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
 

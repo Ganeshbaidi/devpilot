@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { PlanStep } from './api'
 import ChangesPanel from './ChangesPanel'
+import * as downloads from './downloadFile'
 
 const repoUrl = 'https://github.com/octo/demo'
 const task = 'Rename a'
@@ -61,5 +62,62 @@ describe('ChangesPanel', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'The AI is busy.',
     )
+  })
+
+  it('downloads the patch when approved', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      Response.json({
+        changes: [
+          { path: 'src/a.js', diff },
+          { path: 'src/b.js', diff: 'second diff' },
+        ],
+        unchanged_files: [],
+      }),
+    )
+    const download = vi
+      .spyOn(downloads, 'downloadFile')
+      .mockImplementation(() => {})
+    clickSuggest()
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Approve and download' }),
+    )
+
+    expect(download).toHaveBeenCalledWith(
+      'devpilot.patch',
+      `${diff}second diff`,
+    )
+    expect(screen.getByText(/git apply/)).toBeInTheDocument()
+  })
+
+  it('sends the reason when rejected and shows the new suggestion', async () => {
+    const newDiff = diff.replace('const b', 'const c')
+    const fetchMock = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(
+        Response.json({
+          changes: [{ path: 'src/a.js', diff }],
+          unchanged_files: [],
+        }),
+      )
+      .mockResolvedValueOnce(
+        Response.json({
+          changes: [{ path: 'src/a.js', diff: newDiff }],
+          unchanged_files: [],
+        }),
+      )
+    clickSuggest()
+    fireEvent.click(await screen.findByRole('button', { name: 'Reject' }))
+    fireEvent.change(screen.getByLabelText('What should be different?'), {
+      target: { value: 'Use c' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+
+    expect(await screen.findByText('+const c = 1')).toBeInTheDocument()
+    expect(screen.queryByText('+const b = 1')).not.toBeInTheDocument()
+    expect(
+      screen.queryByLabelText('What should be different?'),
+    ).not.toBeInTheDocument()
+    const body = JSON.parse(String(fetchMock.mock.calls[1][1]?.body))
+    expect(body).toMatchObject({ feedback: 'Use c', previous_patch: diff })
   })
 })

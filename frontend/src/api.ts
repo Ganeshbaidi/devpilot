@@ -33,6 +33,12 @@ export type CodeChanges = {
   unchanged_files: string[]
 }
 
+// What we send when the user rejects a suggestion.
+export type Rejection = {
+  reason: string
+  patch: string
+}
+
 // Sends data to our backend and returns its reply, or throws a readable error.
 async function postJson(path: string, data: object) {
   const response = await fetch(`${API_BASE_URL}${path}`, {
@@ -89,6 +95,13 @@ export function fetchChanges(
   repoUrl: string,
   task: string,
   steps: PlanStep[],
+  rejected?: Rejection,
 ): Promise<CodeChanges> {
-  return postJson('/api/repo/changes', { repo_url: repoUrl, task, steps })
+  return postJson('/api/repo/changes', {
+    repo_url: repoUrl,
+    task,
+    steps,
+    feedback: rejected?.reason,
+    previous_patch: rejected?.patch,
+  })
 }

@@ -76,6 +76,19 @@ def test_will_not_edit_a_file_it_could_not_read():
     assert exc_info.value.status_code == 422
 
 
+def test_sends_the_reason_when_the_user_rejects(monkeypatch):
+    prompts = use_fake_ai(monkeypatch, answer(GOOD_EDIT), answer(GOOD_EDIT))
+    asyncio.run(coder.suggest_changes("Rename a", STEPS, FILES))
+    asyncio.run(
+        coder.suggest_changes(
+            "Rename a", STEPS, FILES, feedback="Use c", previous_patch="+const b"
+        )
+    )
+    assert "rejected" not in prompts[0]
+    assert "Use c" in prompts[1]
+    assert "+const b" in prompts[1]
+
+
 def test_changes_endpoint(monkeypatch):
     async def fake_read(repo_url, paths, github_token):
         return {"a.js": "const a = 1\n", "b.js": "b\n"}, []

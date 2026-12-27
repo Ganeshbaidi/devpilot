@@ -90,8 +90,13 @@ def build_diffs(
 
 
 async def suggest_changes(
-    task: str, steps: list[PlanStep], files: dict[str, str]
+    task: str,
+    steps: list[PlanStep],
+    files: dict[str, str],
+    feedback: str = "",
+    previous_patch: str = "",
 ) -> list[FileDiff]:
+    """Ask for code changes. Give feedback when the user rejected the last ones."""
     for step in steps:
         if step.action == "edit" and step.path not in files:
             raise LLMServiceError(422, f"'{step.path}' could not be read.")
@@ -104,6 +109,14 @@ async def suggest_changes(
         f'<file path="{path}">\n{content}\n</file>' for path, content in files.items()
     )
     prompt = f"Task:\n{task}\n\nPlan:\n{plan_text}\n\n{code}"
+
+    if feedback:
+        prompt += (
+            f"\n\nYour previous suggestion, which the user rejected:\n{previous_patch}"
+            f"\n\nWhy the user rejected it:\n{feedback}"
+            "\n\nMake a new suggestion that fixes this. The files above are still the "
+            "original code, so return all the edits again."
+        )
 
     problem = ""
     for _ in range(MAX_ATTEMPTS):

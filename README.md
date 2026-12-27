@@ -4,9 +4,9 @@
 
 DevPilot is an AI assistant for developers. You give it a public GitHub repo and a coding task, and it finds the files that matter for that task.
 
-It then plans the change and suggests the code as a diff. Nothing in the repo is changed.
+It then plans the change and suggests the code as a diff. You approve it to download a patch, or reject it with a reason and DevPilot tries again. It never changes the repo itself.
 
-It is in progress. Next, a person will be able to approve a change and download it as a patch, or reject it with a reason.
+It is in progress. Next, I will measure its results and deploy a live version.
 
 ![DevPilot showing the AI-picked files, the plan and the suggested code change for a task](docs/screenshot.png)
 
@@ -17,10 +17,10 @@ It is in progress. Next, a person will be able to approve a change and download 
 - Open a chosen file and read its code
 - Get a step-by-step plan, based on the code in those files
 - Get suggested code changes, shown as a diff
+- Approve the changes to download a patch, or reject them with a reason and get a new suggestion
 
 ## Planned next
 
-- [ ] Approve a change to download a patch, or reject it with a reason
 - [ ] Measure the results on 15 test tasks
 - [ ] Deploy a live version
 
@@ -33,6 +33,7 @@ It is in progress. Next, a person will be able to approve a change and download 
 5. React shows the files. You can open any of them to read its code.
 6. When you ask for a plan, the backend sends the code of those files to Gemini and drops any step that edits a file it hasn't read. If Gemini needs another file, the backend reads it and asks for the plan once more.
 7. For the code, Gemini returns small find-and-replace edits. The backend checks that each one matches the file exactly once, then builds the diff with Python's `difflib`.
+8. If you reject the changes, Gemini gets its last suggestion and your reason, and tries again.
 
 ## Design choices
 

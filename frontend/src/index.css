@@ -330,3 +330,22 @@ button:disabled {
 .diff-place {
   color: var(--muted);
 }
+
+.review-panel {
+  margin-top: 16px;
+}
+
+.review-buttons {
+  display: flex;
+  gap: 10px;
+}
+
+.review-panel form {
+  margin-top: 16px;
+}
+
+.button-secondary {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+}
