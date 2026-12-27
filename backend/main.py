@@ -1,10 +1,17 @@
 import os
+from pathlib import Path
 
+from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
+from file_selector import select_files
 from github_service import GitHubServiceError, fetch_repo_tree
+from llm_service import LLMServiceError
+
+# Read secrets such as GEMINI_API_KEY from backend/.env.
+load_dotenv(Path(__file__).with_name(".env"))
 
 app = FastAPI(title="DevPilot API")
 
@@ -20,6 +27,10 @@ app.add_middleware(
 
 class RepoTreeRequest(BaseModel):
     repo_url: str = Field(..., min_length=1, description="Public GitHub repository URL")
+
+
+class SelectFilesRequest(RepoTreeRequest):
+    task: str = Field(..., min_length=5, max_length=1000, description="Coding task")
 
 
 @app.get("/")
@@ -39,3 +50,21 @@ async def get_repo_tree(payload: RepoTreeRequest):
         return await fetch_repo_tree(payload.repo_url, github_token=github_token)
     except GitHubServiceError as exc:
         raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
+
+
+@app.post("/api/repo/select-files")
+async def select_repo_files(payload: SelectFilesRequest):
+    github_token = os.getenv("GITHUB_TOKEN")
+    try:
+        tree = await fetch_repo_tree(payload.repo_url, github_token=github_token)
+        files = await select_files(payload.task, tree["files"])
+    except (GitHubServiceError, LLMServiceError) as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
+
+    return {
+        "owner": tree["owner"],
+        "repo": tree["repo"],
+        "branch": tree["branch"],
+        "task": payload.task,
+        "files": files,
+    }
