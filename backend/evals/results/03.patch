@@ -1,0 +1,29 @@
+diff --git a/src/App.jsx b/src/App.jsx
+--- a/src/App.jsx
++++ b/src/App.jsx
+@@ -39,6 +39,11 @@
+ 
+   function deleteTask(id) {
+     const remainingTasks = tasks.filter((task) => id !== task.id);
++    setTasks(remainingTasks);
++  }
++
++  function clearCompletedTasks() {
++    const remainingTasks = tasks.filter((task) => !task.completed);
+     setTasks(remainingTasks);
+   }
+ 
+@@ -99,7 +104,12 @@
+     <div className="todoapp stack-large">
+       <h1>TodoMatic</h1>
+       <Form addTask={addTask} />
+-      <div className="filters btn-group stack-exception">{filterList}</div>
++      <div className="filters btn-group stack-exception">
++        {filterList}
++        <button type="button" className="btn" onClick={clearCompletedTasks}>
++          Clear completed
++        </button>
++      </div>
+       <h2 id="list-heading" tabIndex="-1" ref={listHeadingRef}>
+         {headingText}
+       </h2>

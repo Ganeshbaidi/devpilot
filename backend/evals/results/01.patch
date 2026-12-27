@@ -1,0 +1,16 @@
+diff --git a/src/components/Form.jsx b/src/components/Form.jsx
+--- a/src/components/Form.jsx
++++ b/src/components/Form.jsx
+@@ -8,8 +8,10 @@
+   // working through MDN's React tutorial.
+   function handleSubmit(event) {
+     event.preventDefault();
+-    props.addTask(name);
+-    setName("");
++    if (name.trim()) {
++      props.addTask(name);
++      setName("");
++    }
+   }
+ 
+   function handleChange(event) {

@@ -1,0 +1,66 @@
+diff --git a/index.js b/index.js
+--- a/index.js
++++ b/index.js
+@@ -188,6 +188,8 @@
+ 		return result;
+ 	};
+ 
++	countable.has = slug => returned.has(slug.toLowerCase());
++
+ 	countable.reset = () => {
+ 		occurrences.clear();
+ 		returned.clear();
+diff --git a/index.d.ts b/index.d.ts
+--- a/index.d.ts
++++ b/index.d.ts
+@@ -224,6 +224,26 @@
+ 
+ export type CountableSlugify = {
+ 	/**
++	Check if a slug was already returned.
++
++	@param slug - Slug to check.
++
++	@example
++	```
++	import {slugifyWithCounter} from '@sindresorhus/slugify';
++
++	const slugify = slugifyWithCounter();
++
++	slugify('foo bar');
++	//=> 'foo-bar'
++
++	slugify.has('foo-bar');
++	//=> true
++	```
++	*/
++	has: (slug: string) => boolean;
++
++	/**
+ 	Reset the counter.
+ 
+ 	@example
+diff --git a/test.js b/test.js
+--- a/test.js
++++ b/test.js
+@@ -533,7 +533,10 @@
+ 
+ test('counter', () => {
+ 	const countingSlugify = slugifyWithCounter();
++	assert.equal(countingSlugify.has('foo-bar'), false);
+ 	assert.equal(countingSlugify('foo bar'), 'foo-bar');
++	assert.equal(countingSlugify.has('foo-bar'), true);
++	assert.equal(countingSlugify.has('FOO-BAR'), true);
+ 	assert.equal(countingSlugify('foo bar'), 'foo-bar-2');
+ 
+ 	countingSlugify.reset();
+@@ -565,6 +568,9 @@
+ 
+ 	assert.equal(secondCountingSlugify(''), '', 'first empty slug');
+ 	assert.equal(secondCountingSlugify(''), '', 'an empty slug must not consume a counter value');
++	assert.equal(countingSlugify.has('foo-2'), true);
++	countingSlugify.reset();
++	assert.equal(countingSlugify.has('foo-bar'), false);
+ });
+ 
+ test('slugifyWithCounter() never returns the same slug twice', () => {

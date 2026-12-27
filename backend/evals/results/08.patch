@@ -1,0 +1,33 @@
+diff --git a/index.js b/index.js
+--- a/index.js
++++ b/index.js
+@@ -76,6 +76,10 @@
+ export default function slugify(string, options) {
+ 	if (typeof string !== 'string') {
+ 		throw new TypeError(`Expected a string, got \`${typeof string}\``);
++	}
++
++	if (options?.separator !== undefined && typeof options.separator !== 'string') {
++		throw new TypeError(`Expected separator to be a string, got \`${typeof options.separator}\``);
+ 	}
+ 
+ 	options = {
+diff --git a/test.js b/test.js
+--- a/test.js
++++ b/test.js
+@@ -140,6 +140,15 @@
+ 	}), 'deja-vu-foo-bar');
+ });
+ 
++test('throws TypeError when separator is not a string', () => {
++	assert.throws(() => {
++		slugify('foo bar', {separator: 123});
++	}, TypeError);
++	assert.throws(() => {
++		slugify('foo bar', {separator: null});
++	}, TypeError);
++});
++
+ test('a separator containing `$` is inserted literally', () => {
+ 	// A separator is a plain string, not a replacement pattern, so `$&`, `$$` and `` $` `` must not be expanded.
+ 	assert.equal(slugify('foo bar', {separator: '$&'}), 'foo$&bar');

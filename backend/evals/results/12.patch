@@ -1,0 +1,28 @@
+diff --git a/frontend/src/TaskForm.tsx b/frontend/src/TaskForm.tsx
+--- a/frontend/src/TaskForm.tsx
++++ b/frontend/src/TaskForm.tsx
+@@ -40,6 +40,7 @@
+           value={task}
+           onChange={(event) => setTask(event.target.value)}
+         />
++        <div className="character-count">Characters: {task.length}</div>
+         <button type="submit" disabled={loading || task.trim().length < 5}>
+           {loading ? 'Finding files...' : 'Find files'}
+         </button>
+diff --git a/frontend/src/TaskForm.test.tsx b/frontend/src/TaskForm.test.tsx
+--- a/frontend/src/TaskForm.test.tsx
++++ b/frontend/src/TaskForm.test.tsx
+@@ -31,6 +31,13 @@
+     expect(screen.getByRole('button', { name: 'Find files' })).toBeDisabled()
+   })
+ 
++  it('shows the character count as the user types', () => {
++    const textarea = screen.getByLabelText('What do you want to change?')
++    expect(screen.getByText('Characters: 0')).toBeInTheDocument()
++    fireEvent.change(textarea, { target: { value: 'Fix bug' } })
++    expect(screen.getByText('Characters: 7')).toBeInTheDocument()
++  })
++
+   it('shows the chosen files and reasons', async () => {
+     const fetchMock = mockReply({
+       files: [{ path: 'src/Login.jsx', reason: 'Has the login button' }],

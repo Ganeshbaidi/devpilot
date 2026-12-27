@@ -1,0 +1,35 @@
+diff --git a/frontend/src/RepoExplorer.tsx b/frontend/src/RepoExplorer.tsx
+--- a/frontend/src/RepoExplorer.tsx
++++ b/frontend/src/RepoExplorer.tsx
+@@ -5,7 +5,7 @@
+ import TaskForm from './TaskForm'
+ 
+ export default function RepoExplorer() {
+-  const [repoUrl, setRepoUrl] = useState('')
++  const [repoUrl, setRepoUrl] = useState(() => localStorage.getItem('repoUrl') ?? '')
+   const [tree, setTree] = useState<RepoTree | null>(null)
+   const [loading, setLoading] = useState(false)
+   const [error, setError] = useState('')
+@@ -19,7 +19,9 @@
+     setTree(null)
+ 
+     try {
+-      setTree(await fetchRepoTree(repoUrl.trim()))
++      const trimmedUrl = repoUrl.trim()
++      setTree(await fetchRepoTree(trimmedUrl))
++      localStorage.setItem('repoUrl', trimmedUrl)
+     } catch (err) {
+       setError(err instanceof Error ? err.message : 'Something went wrong')
+     } finally {
+@@ -37,7 +39,10 @@
+           required
+           placeholder="https://github.com/owner/repo"
+           value={repoUrl}
+-          onChange={(event) => setRepoUrl(event.target.value)}
++          onChange={(event) => {
++            setRepoUrl(event.target.value)
++            localStorage.setItem('repoUrl', event.target.value)
++          }}
+         />
+         <button type="submit" disabled={loading}>
+           {loading ? 'Loading files...' : 'Load files'}

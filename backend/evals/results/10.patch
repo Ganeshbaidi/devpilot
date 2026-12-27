@@ -1,0 +1,11 @@
+diff --git a/test.js b/test.js
+--- a/test.js
++++ b/test.js
+@@ -3,6 +3,7 @@
+ import slugify, {slugifyWithCounter} from './index.js';
+ 
+ test('main', () => {
++	assert.equal(slugify('   '), '');
+ 	assert.equal(slugify('Foo Bar'), 'foo-bar');
+ 	assert.equal(slugify('foo bar baz'), 'foo-bar-baz');
+ 	assert.equal(slugify('foo bar '), 'foo-bar');

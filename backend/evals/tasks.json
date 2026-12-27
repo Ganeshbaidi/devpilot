@@ -1,0 +1,92 @@
+[
+  {
+    "id": 1,
+    "repo": "mdn/todo-react",
+    "task": "Stop the user from adding an empty task",
+    "expected_files": ["src/components/Form.jsx"]
+  },
+  {
+    "id": 2,
+    "repo": "mdn/todo-react",
+    "task": "When the user edits a task, fill the text box with the current name",
+    "expected_files": ["src/components/Todo.jsx"]
+  },
+  {
+    "id": 3,
+    "repo": "mdn/todo-react",
+    "task": "Add a Clear completed button that removes all completed tasks",
+    "expected_files": ["src/App.jsx"]
+  },
+  {
+    "id": 4,
+    "repo": "mdn/todo-react",
+    "task": "Save the tasks in local storage so they are still there after a page refresh",
+    "expected_files": ["src/App.jsx"]
+  },
+  {
+    "id": 5,
+    "repo": "mdn/todo-react",
+    "task": "Ask the user to confirm before a task is deleted",
+    "expected_files": ["src/components/Todo.jsx", "src/App.jsx"]
+  },
+  {
+    "id": 6,
+    "repo": "sindresorhus/slugify",
+    "task": "Add a maxLength option that limits how many characters the slug can have",
+    "expected_files": ["index.js"]
+  },
+  {
+    "id": 7,
+    "repo": "sindresorhus/slugify",
+    "task": "Replace the % sign with the word percent by default",
+    "expected_files": ["overridable-replacements.js"]
+  },
+  {
+    "id": 8,
+    "repo": "sindresorhus/slugify",
+    "task": "Throw a TypeError when the separator option is not a string",
+    "expected_files": ["index.js"]
+  },
+  {
+    "id": 9,
+    "repo": "sindresorhus/slugify",
+    "task": "Add a has(slug) method to the counter function that tells if a slug was already returned",
+    "expected_files": ["index.js"]
+  },
+  {
+    "id": 10,
+    "repo": "sindresorhus/slugify",
+    "task": "Add a test for a string that has only spaces",
+    "expected_files": ["test.js"]
+  },
+  {
+    "id": 11,
+    "repo": "Ganeshbaidi/devpilot",
+    "task": "Add a Copy button that copies a suggested diff to the clipboard",
+    "expected_files": ["frontend/src/DiffView.tsx", "frontend/src/ChangesPanel.tsx"]
+  },
+  {
+    "id": 12,
+    "repo": "Ganeshbaidi/devpilot",
+    "task": "Show how many characters the user has typed under the task box",
+    "expected_files": ["frontend/src/TaskForm.tsx"]
+  },
+  {
+    "id": 13,
+    "repo": "Ganeshbaidi/devpilot",
+    "task": "Remember the last repo URL so it is filled in after a page refresh",
+    "expected_files": ["frontend/src/RepoExplorer.tsx"]
+  },
+  {
+    "id": 14,
+    "repo": "Ganeshbaidi/devpilot",
+    "task": "Show a different icon for folders and files in the file tree",
+    "expected_files": ["frontend/src/FileTree.tsx"]
+  },
+  {
+    "id": 15,
+    "repo": "Ganeshbaidi/devpilot",
+    "task": "Check the backend status again every 30 seconds",
+    "expected_files": ["frontend/src/App.jsx"]
+  }
+]

@@ -1,0 +1,31 @@
+diff --git a/overridable-replacements.js b/overridable-replacements.js
+--- a/overridable-replacements.js
++++ b/overridable-replacements.js
+@@ -2,6 +2,7 @@
+ 	['&', ' and '],
+ 	['🦄', ' unicorn '],
+ 	['♥', ' love '],
++	['%', ' percent '],
+ ];
+ 
+ export default overridableReplacements;
+diff --git a/test.js b/test.js
+--- a/test.js
++++ b/test.js
+@@ -17,7 +17,7 @@
+ 	assert.equal(slugify('Foo Bar2'), 'foo-bar2');
+ 	assert.equal(slugify('I ♥ Dogs'), 'i-love-dogs');
+ 	assert.equal(slugify('Déjà Vu!'), 'deja-vu');
+-	assert.equal(slugify('fooBar 123 $#%'), 'foo-bar-123');
++	assert.equal(slugify('fooBar 123 $#%'), 'foo-bar-123-percent');
+ 	assert.equal(slugify('foo🦄'), 'foo-unicorn');
+ 	assert.equal(slugify('🦄🦄🦄'), 'unicorn-unicorn-unicorn');
+ 	assert.equal(slugify('foo&bar'), 'foo-and-bar');
+@@ -158,7 +158,6 @@
+ 	assert.equal(slugify('10 | 20 %', {
+ 		customReplacements: [
+ 			['|', ' or '],
+-			['%', ' percent '],
+ 		],
+ 	}), '10-or-20-percent');
+ 

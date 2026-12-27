@@ -1,0 +1,494 @@
+[
+  {
+    "id": 1,
+    "repo": "mdn/todo-react",
+    "task": "Stop the user from adding an empty task",
+    "expected_files": [
+      "src/components/Form.jsx"
+    ],
+    "error": "",
+    "picked_files": [
+      "src/components/Form.jsx",
+      "src/App.jsx"
+    ],
+    "picked_right_file": true,
+    "extra_files": [],
+    "plan": [
+      {
+        "path": "src/components/Form.jsx",
+        "action": "edit",
+        "change": "Update handleSubmit function to check if name.trim() is truthy before calling props.addTask and clearing name."
+      }
+    ],
+    "changed_files": [
+      "src/components/Form.jsx"
+    ],
+    "changed_right_file": true,
+    "seconds": 72,
+    "applies": true,
+    "commit": "5318efde9e7c33403f067dac9c98f05d1123d7ee"
+  },
+  {
+    "id": 2,
+    "repo": "mdn/todo-react",
+    "task": "When the user edits a task, fill the text box with the current name",
+    "expected_files": [
+      "src/components/Todo.jsx"
+    ],
+    "error": "",
+    "picked_files": [
+      "src/App.jsx",
+      "src/components/Todo.jsx",
+      "src/components/Form.jsx"
+    ],
+    "picked_right_file": true,
+    "extra_files": [],
+    "plan": [
+      {
+        "path": "src/components/Todo.jsx",
+        "action": "edit",
+        "change": "Initialize newName state with props.name or update the Edit button onClick handler to setNewName(props.name) along with setEditing(true)."
+      }
+    ],
+    "changed_files": [
+      "src/components/Todo.jsx"
+    ],
+    "changed_right_file": true,
+    "seconds": 70,
+    "applies": true,
+    "commit": "5318efde9e7c33403f067dac9c98f05d1123d7ee"
+  },
+  {
+    "id": 3,
+    "repo": "mdn/todo-react",
+    "task": "Add a Clear completed button that removes all completed tasks",
+    "expected_files": [
+      "src/App.jsx"
+    ],
+    "error": "",
+    "picked_files": [
+      "src/App.jsx",
+      "src/components/Todo.jsx"
+    ],
+    "picked_right_file": true,
+    "extra_files": [],
+    "plan": [
+      {
+        "path": "src/App.jsx",
+        "action": "edit",
+        "change": "Add a clearCompletedTasks function and a button in the JSX to clear all completed tasks."
+      }
+    ],
+    "changed_files": [
+      "src/App.jsx"
+    ],
+    "changed_right_file": true,
+    "seconds": 39,
+    "applies": true,
+    "commit": "5318efde9e7c33403f067dac9c98f05d1123d7ee"
+  },
+  {
+    "id": 4,
+    "repo": "mdn/todo-react",
+    "task": "Save the tasks in local storage so they are still there after a page refresh",
+    "expected_files": [
+      "src/App.jsx"
+    ],
+    "error": "",
+    "picked_files": [
+      "src/App.jsx"
+    ],
+    "picked_right_file": true,
+    "extra_files": [],
+    "plan": [
+      {
+        "path": "src/App.jsx",
+        "action": "edit",
+        "change": "Initialize tasks state from localStorage with fallback to props.tasks, and add a useEffect hook to save tasks to localStorage whenever they change."
+      }
+    ],
+    "changed_files": [
+      "src/App.jsx"
+    ],
+    "changed_right_file": true,
+    "seconds": 8,
+    "applies": true,
+    "commit": "5318efde9e7c33403f067dac9c98f05d1123d7ee"
+  },
+  {
+    "id": 5,
+    "repo": "mdn/todo-react",
+    "task": "Ask the user to confirm before a task is deleted",
+    "expected_files": [
+      "src/components/Todo.jsx",
+      "src/App.jsx"
+    ],
+    "error": "",
+    "picked_files": [
+      "src/components/Todo.jsx",
+      "src/App.jsx"
+    ],
+    "picked_right_file": true,
+    "extra_files": [],
+    "plan": [
+      {
+        "path": "src/components/Todo.jsx",
+        "action": "edit",
+        "change": "Update the delete button's onClick handler to use window.confirm before calling props.deleteTask(props.id)."
+      }
+    ],
+    "changed_files": [
+      "src/components/Todo.jsx"
+    ],
+    "changed_right_file": true,
+    "seconds": 7,
+    "applies": true,
+    "commit": "5318efde9e7c33403f067dac9c98f05d1123d7ee"
+  },
+  {
+    "id": 6,
+    "repo": "sindresorhus/slugify",
+    "task": "Add a maxLength option that limits how many characters the slug can have",
+    "expected_files": [
+      "index.js"
+    ],
+    "error": "",
+    "picked_files": [
+      "index.js",
+      "index.d.ts",
+      "test.js",
+      "readme.md"
+    ],
+    "picked_right_file": true,
+    "extra_files": [],
+    "plan": [
+      {
+        "path": "index.d.ts",
+        "action": "edit",
+        "change": "Add maxLength option type description and examples to Options type."
+      },
+      {
+        "path": "index.js",
+        "action": "edit",
+        "change": "Handle maxLength option to truncate the slug string appropriately while avoiding trailing separators or cutting character clusters incorrectly if needed, or simply slice the string."
+      },
+      {
+        "path": "test.js",
+        "action": "edit",
+        "change": "Add unit tests covering the maxLength option."
+      },
+      {
+        "path": "readme.md",
+        "action": "edit",
+        "change": "Document the new maxLength option in the API documentation."
+      }
+    ],
+    "changed_files": [
+      "index.d.ts",
+      "index.js",
+      "test.js",
+      "readme.md"
+    ],
+    "changed_right_file": true,
+    "seconds": 16,
+    "applies": true,
+    "commit": "99b35c2b0d6ccfad2b96ba9ce6997c6365b9a4b7"
+  },
+  {
+    "id": 7,
+    "repo": "sindresorhus/slugify",
+    "task": "Replace the % sign with the word percent by default",
+    "expected_files": [
+      "overridable-replacements.js"
+    ],
+    "error": "",
+    "picked_files": [
+      "index.js",
+      "overridable-replacements.js",
+      "test.js"
+    ],
+    "picked_right_file": true,
+    "extra_files": [],
+    "plan": [
+      {
+        "path": "overridable-replacements.js",
+        "action": "edit",
+        "change": "Add ['%', ' percent '] to the overridable replacements array."
+      },
+      {
+        "path": "test.js",
+        "action": "edit",
+        "change": "Update test cases where the percent sign is used to expect 'percent' by default instead of having it stripped or requiring a custom replacement."
+      }
+    ],
+    "changed_files": [
+      "overridable-replacements.js",
+      "test.js"
+    ],
+    "changed_right_file": true,
+    "seconds": 9,
+    "applies": true,
+    "commit": "99b35c2b0d6ccfad2b96ba9ce6997c6365b9a4b7"
+  },
+  {
+    "id": 8,
+    "repo": "sindresorhus/slugify",
+    "task": "Throw a TypeError when the separator option is not a string",
+    "expected_files": [
+      "index.js"
+    ],
+    "error": "",
+    "picked_files": [
+      "index.js",
+      "test.js",
+      "index.d.ts"
+    ],
+    "picked_right_file": true,
+    "extra_files": [],
+    "plan": [
+      {
+        "path": "index.js",
+        "action": "edit",
+        "change": "Add a check for `typeof options.separator !== 'string'` right after normalizing options in `slugify` and throw a `TypeError`."
+      },
+      {
+        "path": "test.js",
+        "action": "edit",
+        "change": "Add unit tests to verify that `slugify` throws a `TypeError` when the separator option is not a string."
+      }
+    ],
+    "changed_files": [
+      "index.js",
+      "test.js"
+    ],
+    "changed_right_file": true,
+    "seconds": 45,
+    "applies": true,
+    "commit": "99b35c2b0d6ccfad2b96ba9ce6997c6365b9a4b7"
+  },
+  {
+    "id": 9,
+    "repo": "sindresorhus/slugify",
+    "task": "Add a has(slug) method to the counter function that tells if a slug was already returned",
+    "expected_files": [
+      "index.js"
+    ],
+    "error": "",
+    "picked_files": [
+      "index.js",
+      "index.d.ts",
+      "test.js"
+    ],
+    "picked_right_file": true,
+    "extra_files": [],
+    "plan": [
+      {
+        "path": "index.js",
+        "action": "edit",
+        "change": "Add `has` method to the countable function in `slugifyWithCounter` that checks `returned.has(slug.toLowerCase())`."
+      },
+      {
+        "path": "index.d.ts",
+        "action": "edit",
+        "change": "Add `has: (slug: string) => boolean;` to the `CountableSlugify` type definition."
+      },
+      {
+        "path": "test.js",
+        "action": "edit",
+        "change": "Add tests verifying `slugify.has(slug)` behaves correctly with and without counters, after resets, and case-insensitively."
+      }
+    ],
+    "changed_files": [
+      "index.js",
+      "index.d.ts",
+      "test.js"
+    ],
+    "changed_right_file": true,
+    "seconds": 44,
+    "applies": true,
+    "commit": "99b35c2b0d6ccfad2b96ba9ce6997c6365b9a4b7"
+  },
+  {
+    "id": 10,
+    "repo": "sindresorhus/slugify",
+    "task": "Add a test for a string that has only spaces",
+    "expected_files": [
+      "test.js"
+    ],
+    "error": "",
+    "picked_files": [
+      "test.js",
+      "index.js"
+    ],
+    "picked_right_file": true,
+    "extra_files": [],
+    "plan": [
+      {
+        "path": "test.js",
+        "action": "edit",
+        "change": "Add an assertion for slugify('   ') returning '' in the main test block."
+      }
+    ],
+    "changed_files": [
+      "test.js"
+    ],
+    "changed_right_file": true,
+    "seconds": 8,
+    "applies": true,
+    "commit": "99b35c2b0d6ccfad2b96ba9ce6997c6365b9a4b7"
+  },
+  {
+    "id": 11,
+    "repo": "Ganeshbaidi/devpilot",
+    "task": "Add a Copy button that copies a suggested diff to the clipboard",
+    "expected_files": [
+      "frontend/src/DiffView.tsx",
+      "frontend/src/ChangesPanel.tsx"
+    ],
+    "error": "",
+    "picked_files": [
+      "frontend/src/DiffView.tsx",
+      "frontend/src/ChangesPanel.tsx"
+    ],
+    "picked_right_file": true,
+    "extra_files": [],
+    "plan": [
+      {
+        "path": "frontend/src/ChangesPanel.tsx",
+        "action": "edit",
+        "change": "Add a Copy button next to Suggested changes that copies the patch to the clipboard using navigator.clipboard.writeText(patch) and provides visual feedback."
+      }
+    ],
+    "changed_files": [
+      "frontend/src/ChangesPanel.tsx"
+    ],
+    "changed_right_file": true,
+    "seconds": 7,
+    "applies": true,
+    "commit": "40d40fd6f1d84bae655fc6a5e53031761eabaeeb"
+  },
+  {
+    "id": 12,
+    "repo": "Ganeshbaidi/devpilot",
+    "task": "Show how many characters the user has typed under the task box",
+    "expected_files": [
+      "frontend/src/TaskForm.tsx"
+    ],
+    "error": "",
+    "picked_files": [
+      "frontend/src/TaskForm.tsx",
+      "frontend/src/TaskForm.test.tsx"
+    ],
+    "picked_right_file": true,
+    "extra_files": [],
+    "plan": [
+      {
+        "path": "frontend/src/TaskForm.tsx",
+        "action": "edit",
+        "change": "Add an element below the textarea showing the current number of characters typed in the task state."
+      },
+      {
+        "path": "frontend/src/TaskForm.test.tsx",
+        "action": "edit",
+        "change": "Add a test case to verify that the character count updates and displays correctly as the user types."
+      }
+    ],
+    "changed_files": [
+      "frontend/src/TaskForm.tsx",
+      "frontend/src/TaskForm.test.tsx"
+    ],
+    "changed_right_file": true,
+    "seconds": 9,
+    "applies": true,
+    "commit": "40d40fd6f1d84bae655fc6a5e53031761eabaeeb"
+  },
+  {
+    "id": 13,
+    "repo": "Ganeshbaidi/devpilot",
+    "task": "Remember the last repo URL so it is filled in after a page refresh",
+    "expected_files": [
+      "frontend/src/RepoExplorer.tsx"
+    ],
+    "error": "",
+    "picked_files": [
+      "frontend/src/RepoExplorer.tsx",
+      "frontend/src/App.jsx",
+      "frontend/src/RepoExplorer.test.tsx"
+    ],
+    "picked_right_file": true,
+    "extra_files": [],
+    "plan": [
+      {
+        "path": "frontend/src/RepoExplorer.tsx",
+        "action": "edit",
+        "change": "Initialize repoUrl state from localStorage and store it in localStorage when successfully fetching or changing."
+      }
+    ],
+    "changed_files": [
+      "frontend/src/RepoExplorer.tsx"
+    ],
+    "changed_right_file": true,
+    "seconds": 8,
+    "applies": true,
+    "commit": "40d40fd6f1d84bae655fc6a5e53031761eabaeeb"
+  },
+  {
+    "id": 14,
+    "repo": "Ganeshbaidi/devpilot",
+    "task": "Show a different icon for folders and files in the file tree",
+    "expected_files": [
+      "frontend/src/FileTree.tsx"
+    ],
+    "error": "",
+    "picked_files": [
+      "frontend/src/FileTree.tsx",
+      "frontend/src/buildTree.ts",
+      "frontend/src/RepoExplorer.tsx"
+    ],
+    "picked_right_file": true,
+    "extra_files": [],
+    "plan": [
+      {
+        "path": "frontend/src/FileTree.tsx",
+        "action": "edit",
+        "change": "Update FileTree to render folder and file icons inside the summary and tree-file span elements."
+      }
+    ],
+    "changed_files": [
+      "frontend/src/FileTree.tsx"
+    ],
+    "changed_right_file": true,
+    "seconds": 8,
+    "applies": true,
+    "commit": "40d40fd6f1d84bae655fc6a5e53031761eabaeeb"
+  },
+  {
+    "id": 15,
+    "repo": "Ganeshbaidi/devpilot",
+    "task": "Check the backend status again every 30 seconds",
+    "expected_files": [
+      "frontend/src/App.jsx"
+    ],
+    "error": "",
+    "picked_files": [
+      "frontend/src/App.jsx",
+      "frontend/src/api.ts"
+    ],
+    "picked_right_file": true,
+    "extra_files": [],
+    "plan": [
+      {
+        "path": "frontend/src/App.jsx",
+        "action": "edit",
+        "change": "Add an interval in useEffect to poll fetchBackendHealth every 30 seconds."
+      }
+    ],
+    "changed_files": [
+      "frontend/src/App.jsx"
+    ],
+    "changed_right_file": true,
+    "seconds": 39,
+    "applies": true,
+    "commit": "40d40fd6f1d84bae655fc6a5e53031761eabaeeb"
+  }
+]

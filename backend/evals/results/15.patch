@@ -1,0 +1,43 @@
+diff --git a/frontend/src/App.jsx b/frontend/src/App.jsx
+--- a/frontend/src/App.jsx
++++ b/frontend/src/App.jsx
+@@ -19,21 +19,27 @@
+   useEffect(() => {
+     let cancelled = false
+ 
+-    fetchBackendHealth()
+-      .then((value) => {
+-        if (cancelled) return
+-        setBackendStatus(value)
+-        setStatus('ok')
+-      })
+-      .catch((err) => {
+-        if (cancelled) return
+-        setBackendStatus('')
+-        setErrorMessage(err.message || 'Could not reach backend')
+-        setStatus('error')
+-      })
++    const checkHealth = () => {
++      fetchBackendHealth()
++        .then((value) => {
++          if (cancelled) return
++          setBackendStatus(value)
++          setStatus('ok')
++        })
++        .catch((err) => {
++          if (cancelled) return
++          setBackendStatus('')
++          setErrorMessage(err.message || 'Could not reach backend')
++          setStatus('error')
++        })
++    }
++
++    checkHealth()
++    const interval = setInterval(checkHealth, 30000)
+ 
+     return () => {
+       cancelled = true
++      clearInterval(interval)
+     }
+   }, [])
+ 

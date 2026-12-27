@@ -1,0 +1,11 @@
+diff --git a/src/components/Todo.jsx b/src/components/Todo.jsx
+--- a/src/components/Todo.jsx
++++ b/src/components/Todo.jsx
+@@ -80,6 +80,7 @@
+           type="button"
+           className="btn"
+           onClick={() => {
++            setNewName(props.name);
+             setEditing(true);
+           }}
+           ref={editButtonRef}>

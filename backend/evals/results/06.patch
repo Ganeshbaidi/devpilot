@@ -1,0 +1,93 @@
+diff --git a/index.d.ts b/index.d.ts
+--- a/index.d.ts
++++ b/index.d.ts
+@@ -193,6 +193,21 @@
+ 	```
+ 	*/
+ 	readonly transliterate?: boolean;
++
++	/**
++	Limits the length of the slug.
++
++	@default Infinity
++
++	@example
++	```
++	import slugify from '@sindresorhus/slugify';
++
++	slugify('foo bar baz', {maxLength: 7});
++	//=> 'foo-bar'
++	```
++	*/
++	readonly maxLength?: number;
+ };
+ 
+ /**
+diff --git a/index.js b/index.js
+--- a/index.js
++++ b/index.js
+@@ -87,6 +87,7 @@
+ 		preserveTrailingDash: false,
+ 		preserveCharacters: [],
+ 		transliterate: true,
++		maxLength: Number.POSITIVE_INFINITY,
+ 		// An option set to `undefined` uses the default.
+ 		...Object.fromEntries(Object.entries(options ?? {}).filter(([, value]) => value !== undefined)),
+ 	};
+@@ -155,6 +156,13 @@
+ 		string += '-';
+ 	}
+ 
++	if (string.length > options.maxLength) {
++		string = string.slice(0, options.maxLength);
++		if (options.separator) {
++			string = string.replace(new RegExp(`(?:${escapeStringRegexp(options.separator)})+$`, 'v'), '');
++		}
++	}
++
+ 	return string;
+ }
+ 
+diff --git a/test.js b/test.js
+--- a/test.js
++++ b/test.js
+@@ -687,6 +687,15 @@
+ 	assert.equal(slugify('İstanbul', {locale: 'tr', transliterate: false}), 'istanbul');
+ });
+ 
++test('max length option', () => {
++	assert.equal(slugify('foo bar baz', {maxLength: 7}), 'foo-bar');
++	assert.equal(slugify('foo-bar-baz', {maxLength: 7}), 'foo-bar');
++	assert.equal(slugify('foo-bar-baz', {maxLength: 3}), 'foo');
++	assert.equal(slugify('foo-bar-baz', {maxLength: 4}), 'foo');
++	assert.equal(slugify('foo-bar-baz', {maxLength: 8}), 'foo-bar');
++	assert.equal(slugify('foo-bar-baz', {maxLength: 7, separator: '_'}), 'foo_bar');
++});
++
+ test('transliterate option disabled', () => {
+ 	// Test what happens when transliteration is disabled
+ 	// ASCII characters work normally
+diff --git a/readme.md b/readme.md
+--- a/readme.md
++++ b/readme.md
+@@ -247,6 +247,20 @@
+ //=> 'déjà-vu'
+ ```
+ 
++##### maxLength
++
++Type: `number`\
++Default: `Infinity`
++
++Limits the length of the slug.
++
++```js
++import slugify from '@sindresorhus/slugify';
++
++slugify('foo bar baz', {maxLength: 7});
++//=> 'foo-bar'
++```
++
+ ### slugifyWithCounter()
+ 
+ Returns a new instance of `slugify(string, options?)` with a counter to handle multiple occurrences of the same string.

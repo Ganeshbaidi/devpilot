@@ -1,0 +1,22 @@
+diff --git a/src/App.jsx b/src/App.jsx
+--- a/src/App.jsx
++++ b/src/App.jsx
+@@ -21,7 +21,17 @@
+ const FILTER_NAMES = Object.keys(FILTER_MAP);
+ 
+ function App(props) {
+-  const [tasks, setTasks] = useState(props.tasks);
++  const [tasks, setTasks] = useState(() => {
++    const savedTasks = localStorage.getItem("tasks");
++    if (savedTasks) {
++      return JSON.parse(savedTasks);
++    }
++    return props.tasks;
++  });
++
++  useEffect(() => {
++    localStorage.setItem("tasks", JSON.stringify(tasks));
++  }, [tasks]);
+   const [filter, setFilter] = useState("All");
+ 
+   function toggleTaskCompleted(id) {
