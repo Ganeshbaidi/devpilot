@@ -198,6 +198,7 @@ button:disabled {
 }
 
 .picked-files li {
+  min-width: 0;
   padding: 10px 12px;
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -205,8 +206,32 @@ button:disabled {
   overflow-wrap: anywhere;
 }
 
-.picked-files code {
-  font-weight: 600;
+.file-toggle {
+  padding: 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  background: none;
+  color: var(--text);
+  font-size: 13px;
+  text-align: left;
+}
+
+.file-toggle span {
+  flex-shrink: 0;
+  color: var(--muted);
+  font-weight: 400;
+  text-decoration: underline;
+}
+
+.file-code {
+  max-height: 360px;
+  margin: 10px 0 0;
+  padding: 12px;
+  overflow: auto;
+  border-radius: 6px;
+  background: var(--bg);
+  font-size: 12px;
 }
 
 .picked-files p {

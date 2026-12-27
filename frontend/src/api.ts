@@ -50,3 +50,11 @@ export async function selectFiles(
   })
   return result.files
 }
+
+export async function fetchFileContent(
+  repoUrl: string,
+  path: string,
+): Promise<string> {
+  const result = await postJson('/api/repo/file', { repo_url: repoUrl, path })
+  return result.content
+}

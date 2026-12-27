@@ -1,5 +1,6 @@
 import { type FormEvent, useState } from 'react'
 import { type SelectedFile, selectFiles } from './api'
+import PickedFile from './PickedFile'
 
 export default function TaskForm({ repoUrl }: { repoUrl: string }) {
   const [task, setTask] = useState('')
@@ -61,10 +62,7 @@ export default function TaskForm({ repoUrl }: { repoUrl: string }) {
           <h3>Files for this task</h3>
           <ul className="picked-files">
             {files.map((file) => (
-              <li key={file.path}>
-                <code>{file.path}</code>
-                <p>{file.reason}</p>
-              </li>
+              <PickedFile key={file.path} repoUrl={repoUrl} file={file} />
             ))}
           </ul>
         </>

@@ -7,7 +7,11 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from file_selector import select_files
-from github_service import GitHubServiceError, fetch_repo_tree
+from github_service import (
+    GitHubServiceError,
+    fetch_file_content,
+    fetch_repo_tree,
+)
 from llm_service import LLMServiceError
 
 # Read secrets such as GEMINI_API_KEY from backend/.env.
@@ -31,6 +35,10 @@ class RepoTreeRequest(BaseModel):
 
 class SelectFilesRequest(RepoTreeRequest):
     task: str = Field(..., min_length=5, max_length=1000, description="Coding task")
+
+
+class FileContentRequest(RepoTreeRequest):
+    path: str = Field(..., min_length=1, max_length=500, description="File path")
 
 
 @app.get("/")
@@ -68,3 +76,16 @@ async def select_repo_files(payload: SelectFilesRequest):
         "task": payload.task,
         "files": files,
     }
+
+
+@app.post("/api/repo/file")
+async def get_file_content(payload: FileContentRequest):
+    github_token = os.getenv("GITHUB_TOKEN")
+    try:
+        content = await fetch_file_content(
+            payload.repo_url, payload.path, github_token=github_token
+        )
+    except GitHubServiceError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
+
+    return {"path": payload.path, "content": content}

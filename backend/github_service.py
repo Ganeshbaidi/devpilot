@@ -1,4 +1,5 @@
-from urllib.parse import urlparse
+import base64
+from urllib.parse import quote, urlparse
 
 import httpx
 
@@ -45,6 +46,7 @@ IGNORED_EXTENSIONS = {
 }
 
 MAX_FILES = 500
+MAX_FILE_BYTES = 100_000
 
 
 class GitHubServiceError(Exception):
@@ -195,3 +197,58 @@ async def fetch_repo_tree(
         "total_files": len(files),
         "truncated": truncated,
     }
+
+
+def _check_file_path(path: str) -> None:
+    """Block paths like ../../user, which could reach other GitHub API pages."""
+    if any(part in {"", ".", ".."} for part in path.split("/")):
+        raise GitHubServiceError(400, "That file path is not valid.")
+
+
+async def fetch_file_content(
+    repo_url: str,
+    path: str,
+    github_token: str | None = None,
+    client: httpx.AsyncClient | None = None,
+) -> str:
+    """Return the text inside one file of a public GitHub repository."""
+    owner, repo = parse_github_url(repo_url)
+    _check_file_path(path)
+
+    headers = {"Accept": "application/vnd.github+json"}
+    if github_token:
+        headers["Authorization"] = f"Bearer {github_token}"
+
+    active_client = client or httpx.AsyncClient(timeout=15.0)
+    try:
+        response = await active_client.get(
+            f"{GITHUB_API_BASE}/repos/{owner}/{repo}/contents/{quote(path)}",
+            headers=headers,
+            follow_redirects=True,
+        )
+    except httpx.RequestError as exc:
+        raise GitHubServiceError(502, f"Could not reach GitHub API: {exc}") from exc
+    finally:
+        if client is None:
+            await active_client.aclose()
+
+    if response.status_code == 404:
+        raise GitHubServiceError(404, f"File '{path}' was not found.")
+    _raise_for_github_status(response, owner, repo)
+
+    data = response.json()
+    # GitHub sends a list when the path is a folder.
+    if not isinstance(data, dict) or data.get("type") != "file":
+        raise GitHubServiceError(400, f"'{path}' is not a file.")
+
+    if data["size"] > MAX_FILE_BYTES:
+        limit_kb = MAX_FILE_BYTES // 1000
+        raise GitHubServiceError(
+            413, f"'{path}' is too large to open (limit {limit_kb} KB)."
+        )
+
+    # GitHub sends the file as base64 text, so we turn it back into normal text.
+    try:
+        return base64.b64decode(data["content"]).decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise GitHubServiceError(415, f"'{path}' is not a text file.") from exc
