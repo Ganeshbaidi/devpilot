@@ -4,7 +4,7 @@
 
 DevPilot is an AI assistant for developers. You give it a public GitHub repo and a coding task, and it finds the files that matter for that task.
 
-It is in progress. The goal is for DevPilot to plan the change and suggest a patch, which a person approves or rejects.
+It then plans the change, one file at a time. It is in progress: the goal is for DevPilot to also suggest a patch, which a person approves or rejects.
 
 ![DevPilot showing the files the AI picked for a task, with the code of one file open](docs/screenshot.png)
 
@@ -13,10 +13,10 @@ It is in progress. The goal is for DevPilot to plan the change and suggest a pat
 - Load the file tree of a public GitHub repo
 - Describe a task and get up to 8 relevant files, each with a reason
 - Open a chosen file and read its code
+- Get a step-by-step plan, based on the code in those files
 
 ## Planned next
 
-- [ ] Write a step-by-step plan for the task
 - [ ] Suggest code changes and show them as a diff
 - [ ] Approve a change to download a patch, or reject it with a reason
 - [ ] Measure the results on 15 test tasks
@@ -28,7 +28,8 @@ It is in progress. The goal is for DevPilot to plan the change and suggest a pat
 2. The backend gets the file list from the GitHub API and removes files that don't help, such as images and `node_modules`.
 3. Gemini picks the relevant files from that list and replies in JSON.
 4. Pydantic checks the format of the reply, and the backend removes any file that isn't in the repo.
-5. React shows the files. Their code is downloaded only when you open them.
+5. React shows the files. You can open any of them to read its code.
+6. When you ask for a plan, the backend sends the code of those files to Gemini and drops any step that edits a file it hasn't read.
 
 ## Design choices
 

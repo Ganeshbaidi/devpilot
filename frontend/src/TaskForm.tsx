@@ -1,9 +1,12 @@
 import { type FormEvent, useState } from 'react'
 import { type SelectedFile, selectFiles } from './api'
 import PickedFile from './PickedFile'
+import PlanPanel from './PlanPanel'
 
 export default function TaskForm({ repoUrl }: { repoUrl: string }) {
   const [task, setTask] = useState('')
+  // The task we searched for. The user may edit the box after searching.
+  const [searchedTask, setSearchedTask] = useState('')
   // null means we have not asked yet. An empty list means nothing was found.
   const [files, setFiles] = useState<SelectedFile[] | null>(null)
   const [loading, setLoading] = useState(false)
@@ -14,6 +17,7 @@ export default function TaskForm({ repoUrl }: { repoUrl: string }) {
     setLoading(true)
     setError('')
     setFiles(null)
+    setSearchedTask(task.trim())
 
     try {
       setFiles(await selectFiles(repoUrl, task.trim()))
@@ -65,6 +69,11 @@ export default function TaskForm({ repoUrl }: { repoUrl: string }) {
               <PickedFile key={file.path} repoUrl={repoUrl} file={file} />
             ))}
           </ul>
+          <PlanPanel
+            repoUrl={repoUrl}
+            task={searchedTask}
+            paths={files.map((file) => file.path)}
+          />
         </>
       )}
     </section>

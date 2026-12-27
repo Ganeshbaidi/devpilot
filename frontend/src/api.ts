@@ -15,6 +15,18 @@ export type SelectedFile = {
   reason: string
 }
 
+export type PlanStep = {
+  path: string
+  action: 'edit' | 'create'
+  change: string
+}
+
+export type Plan = {
+  summary: string
+  steps: PlanStep[]
+  skipped_files: string[]
+}
+
 // Sends data to our backend and returns its reply, or throws a readable error.
 async function postJson(path: string, data: object) {
   const response = await fetch(`${API_BASE_URL}${path}`, {
@@ -57,4 +69,12 @@ export async function fetchFileContent(
 ): Promise<string> {
   const result = await postJson('/api/repo/file', { repo_url: repoUrl, path })
   return result.content
+}
+
+export function fetchPlan(
+  repoUrl: string,
+  task: string,
+  paths: string[],
+): Promise<Plan> {
+  return postJson('/api/repo/plan', { repo_url: repoUrl, task, paths })
 }

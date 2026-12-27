@@ -6,13 +6,14 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
-from file_selector import select_files
+from file_selector import MAX_SELECTED_FILES, select_files
 from github_service import (
     GitHubServiceError,
     fetch_file_content,
     fetch_repo_tree,
 )
 from llm_service import LLMServiceError
+from planner import make_plan, read_files
 
 # Read secrets such as GEMINI_API_KEY from backend/.env.
 load_dotenv(Path(__file__).with_name(".env"))
@@ -35,6 +36,10 @@ class RepoTreeRequest(BaseModel):
 
 class SelectFilesRequest(RepoTreeRequest):
     task: str = Field(..., min_length=5, max_length=1000, description="Coding task")
+
+
+class PlanRequest(SelectFilesRequest):
+    paths: list[str] = Field(..., min_length=1, max_length=MAX_SELECTED_FILES)
 
 
 class FileContentRequest(RepoTreeRequest):
@@ -89,3 +94,15 @@ async def get_file_content(payload: FileContentRequest):
         raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
 
     return {"path": payload.path, "content": content}
+
+
+@app.post("/api/repo/plan")
+async def plan_change(payload: PlanRequest):
+    github_token = os.getenv("GITHUB_TOKEN")
+    try:
+        files, skipped = await read_files(payload.repo_url, payload.paths, github_token)
+        plan = await make_plan(payload.task, files)
+    except (GitHubServiceError, LLMServiceError) as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
+
+    return {"summary": plan.summary, "steps": plan.steps, "skipped_files": skipped}

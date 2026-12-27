@@ -206,6 +206,26 @@ button:disabled {
   overflow-wrap: anywhere;
 }
 
+.plan-panel {
+  margin-top: 16px;
+  font-size: 14px;
+}
+
+.plan-steps {
+  margin: 12px 0 0;
+  padding-left: 20px;
+  overflow-wrap: anywhere;
+}
+
+.plan-steps code {
+  font-weight: 600;
+}
+
+.plan-steps p {
+  margin: 2px 0 10px;
+  color: var(--muted);
+}
+
 .file-toggle {
   padding: 0;
   display: flex;
