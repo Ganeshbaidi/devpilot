@@ -1,25 +1,31 @@
 import { useState } from 'react'
 import { fetchPlan, type Plan } from './api'
-import ChangesPanel from './ChangesPanel'
 
 type Props = {
   repoUrl: string
   task: string
   paths: string[]
+  plan: Plan | null
+  onPlan: (plan: Plan | null) => void
 }
 
-export default function PlanPanel({ repoUrl, task, paths }: Props) {
-  const [plan, setPlan] = useState<Plan | null>(null)
+export default function PlanPanel({
+  repoUrl,
+  task,
+  paths,
+  plan,
+  onPlan,
+}: Props) {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
   async function handleClick() {
     setLoading(true)
     setError('')
-    setPlan(null)
+    onPlan(null)
 
     try {
-      setPlan(await fetchPlan(repoUrl, task, paths))
+      onPlan(await fetchPlan(repoUrl, task, paths))
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong')
     } finally {
@@ -29,7 +35,12 @@ export default function PlanPanel({ repoUrl, task, paths }: Props) {
 
   return (
     <div className="plan-panel">
-      <button type="button" onClick={handleClick} disabled={loading}>
+      <button
+        type="button"
+        className={plan ? 'button-secondary' : undefined}
+        onClick={handleClick}
+        disabled={loading}
+      >
         {loading ? 'Making a plan...' : 'Make plan'}
       </button>
 
@@ -71,9 +82,6 @@ export default function PlanPanel({ repoUrl, task, paths }: Props) {
               Not read (missing, too large or not text):{' '}
               {plan.skipped_files.join(', ')}
             </p>
-          )}
-          {plan.steps.length > 0 && (
-            <ChangesPanel repoUrl={repoUrl} task={task} steps={plan.steps} />
           )}
         </>
       )}

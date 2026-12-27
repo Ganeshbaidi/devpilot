@@ -36,7 +36,12 @@ export default function ChangesPanel({ repoUrl, task, steps }: Props) {
 
   return (
     <div className="changes-panel">
-      <button type="button" onClick={() => loadChanges()} disabled={loading}>
+      <button
+        type="button"
+        className={result ? 'button-secondary' : undefined}
+        onClick={() => loadChanges()}
+        disabled={loading}
+      >
         {loading ? 'Writing code...' : 'Suggest changes'}
       </button>
 
@@ -54,7 +59,6 @@ export default function ChangesPanel({ repoUrl, task, steps }: Props) {
 
       {result && (
         <>
-          <h3>Suggested changes</h3>
           <p className="subtitle">
             These are only suggestions. Nothing in the repo has changed.
           </p>

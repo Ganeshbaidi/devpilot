@@ -1,13 +1,29 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { useState } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { Plan } from './api'
 import PlanPanel from './PlanPanel'
 
 const repoUrl = 'https://github.com/octo/demo'
 const task = 'Fix the login button'
 const paths = ['src/Login.jsx']
 
+// PlanPanel gets the plan from its parent, so the test needs a small parent.
+function Parent() {
+  const [plan, setPlan] = useState<Plan | null>(null)
+  return (
+    <PlanPanel
+      repoUrl={repoUrl}
+      task={task}
+      paths={paths}
+      plan={plan}
+      onPlan={setPlan}
+    />
+  )
+}
+
 beforeEach(() => {
-  render(<PlanPanel repoUrl={repoUrl} task={task} paths={paths} />)
+  render(<Parent />)
 })
 
 afterEach(() => {

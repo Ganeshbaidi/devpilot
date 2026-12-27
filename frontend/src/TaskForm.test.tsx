@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import TaskForm from './TaskForm'
 
@@ -59,5 +59,66 @@ describe('TaskForm', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'The AI is busy.',
     )
+  })
+
+  it('opens the code changes step after a plan, and closes it on a new search', async () => {
+    mockReply({ files: [{ path: 'src/a.js', reason: 'Main file' }] })
+    submitTask('Fix the login button')
+    const makePlan = await screen.findByRole('button', { name: 'Make plan' })
+    expect(
+      screen.getByText(/suggested code will show here/),
+    ).toBeInTheDocument()
+
+    mockReply({
+      summary: 'Rename a.',
+      steps: [{ path: 'src/a.js', action: 'edit', change: 'Rename a' }],
+      skipped_files: [],
+      extra_files: [],
+    })
+    fireEvent.click(makePlan)
+    expect(
+      await screen.findByRole('button', { name: 'Suggest changes' }),
+    ).toBeEnabled()
+
+    mockReply({ files: [] })
+    submitTask('Another task')
+    expect(
+      screen.queryByRole('button', { name: 'Suggest changes' }),
+    ).not.toBeInTheDocument()
+    expect(await screen.findByText(/No matching files/)).toBeInTheDocument()
+  })
+
+  it('ignores a late plan for an old search', async () => {
+    mockReply({ files: [{ path: 'src/a.js', reason: 'Main file' }] })
+    submitTask('Fix the login button')
+    const makePlan = await screen.findByRole('button', { name: 'Make plan' })
+
+    let sendPlan: (reply: Response) => void = () => {}
+    vi.spyOn(globalThis, 'fetch').mockReturnValueOnce(
+      new Promise((resolve) => {
+        sendPlan = resolve
+      }),
+    )
+    fireEvent.click(makePlan)
+
+    mockReply({ files: [{ path: 'src/b.js', reason: 'Other file' }] })
+    submitTask('Another task')
+    await screen.findByText('src/b.js')
+
+    await act(async () => {
+      sendPlan(
+        Response.json({
+          summary: 'Old plan',
+          steps: [{ path: 'src/a.js', action: 'edit', change: 'Rename a' }],
+          skipped_files: [],
+          extra_files: [],
+        }),
+      )
+      await new Promise((resolve) => setTimeout(resolve, 20))
+    })
+    expect(screen.queryByText('Old plan')).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Suggest changes' }),
+    ).not.toBeInTheDocument()
   })
 })

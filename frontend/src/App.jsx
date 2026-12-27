@@ -53,42 +53,37 @@ function App() {
   }
 
   return (
-    <main className="page">
-      <div className="card">
-        <header className="header">
-          <h1>DevPilot</h1>
-          <p className="subtitle">AI coding assistant with human approval</p>
-        </header>
+    <div className="app">
+      <header className="topbar">
+        <h1>DevPilot</h1>
+        <p className="tagline">AI coding assistant with human approval</p>
+        <span className={`badge badge-${status}`} aria-live="polite">
+          {status === 'checking' && 'Checking...'}
+          {status === 'ok' && `Connected (${backendStatus})`}
+          {status === 'error' && 'Disconnected'}
+        </span>
+      </header>
 
-        <section className="status-row" aria-live="polite">
-          <span className="status-label">Backend status</span>
-          <span className={`badge badge-${status}`}>
-            {status === 'checking' && 'Checking...'}
-            {status === 'ok' && `Connected (${backendStatus})`}
-            {status === 'error' && 'Disconnected'}
-          </span>
-        </section>
-
-        {status === 'error' && (
-          <p className="error-text">
+      {status === 'error' && (
+        <div className="banner">
+          <p>
             Could not reach <code>{API_BASE_URL}/health</code> ({errorMessage}).
             Make sure FastAPI is running.
           </p>
-        )}
-
-        <div className="actions">
           <button
             type="button"
+            className="button-secondary"
             onClick={handleRecheck}
-            disabled={status === 'checking'}
           >
-            {status === 'checking' ? 'Checking...' : 'Recheck connection'}
+            Recheck connection
           </button>
         </div>
+      )}
 
+      <main>
         <RepoExplorer />
-      </div>
-    </main>
+      </main>
+    </div>
   )
 }
 
