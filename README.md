@@ -6,7 +6,7 @@ DevPilot is an AI assistant for developers. You give it a public GitHub repo and
 
 It then plans the change and suggests the code as a diff. You approve it to download a patch, or reject it with a reason and DevPilot tries again. It never changes the repo itself.
 
-It is in progress. Next, I will finish reviewing its test results and deploy a live version.
+**[Try it live](https://devpilot-ganesh.onrender.com)**. The free server sleeps when nobody uses it, so the first visit can take about a minute.
 
 ![DevPilot showing the AI-picked files, the plan and the suggested code change for a task](docs/screenshot.png)
 
@@ -22,7 +22,6 @@ It is in progress. Next, I will finish reviewing its test results and deploy a l
 ## Planned next
 
 - [ ] Review by hand whether the 15 test patches do what was asked
-- [ ] Deploy a live version
 
 ## How it works
 
@@ -68,6 +67,7 @@ I am still reviewing by hand whether each patch does what was asked. A patch tha
 | Backend | Python, FastAPI, Pydantic, httpx |
 | AI | Google Gemini API |
 | Quality | pytest, Vitest, Ruff, Biome, GitHub Actions |
+| Hosting | Render, set up in [render.yaml](render.yaml) |
 
 ## Run it on your computer
 

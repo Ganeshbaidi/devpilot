@@ -15,9 +15,6 @@ services:
         value: 3.12.10
       - key: ALLOWED_ORIGINS
         value: https://devpilot-ganesh.onrender.com
-      # Lets the backend see each visitor's address, for the hourly limit.
-      - key: FORWARDED_ALLOW_IPS
-        value: "*"
       # Secrets. Render asks for these, so they never go in GitHub.
       - key: GEMINI_API_KEY
         sync: false

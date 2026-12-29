@@ -42,10 +42,19 @@ visitor_limiter = Limiter(VISITOR_REQUESTS_PER_HOUR, HOUR)
 ai_limiter = Limiter(AI_CALLS_PER_DAY, DAY)
 
 
+def get_visitor(request: Request) -> str:
+    """The visitor's address, used to count their requests."""
+    # Render is behind Cloudflare, which sets this header and refuses fake ones.
+    # Visitors can fake X-Forwarded-For, so we don't use that.
+    address = request.headers.get("cf-connecting-ip")
+    if address:
+        return address
+    return request.client.host if request.client else "unknown"
+
+
 def limit_visitor(request: Request) -> None:
     """Runs before each /api route and stops visitors who send too many requests."""
-    visitor = request.client.host if request.client else "unknown"
-    if not visitor_limiter.allow(visitor):
+    if not visitor_limiter.allow(get_visitor(request)):
         raise HTTPException(429, "Too many requests. Please try again in an hour.")
 
 

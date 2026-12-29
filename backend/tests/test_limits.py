@@ -42,6 +42,19 @@ def test_visitor_is_stopped_after_too_many_requests(monkeypatch, path):
     assert "Too many requests" in response.json()["detail"]
 
 
+def test_live_visitors_are_counted_by_the_address_from_cloudflare(monkeypatch):
+    monkeypatch.setattr(visitor_limiter, "max_uses", 1)
+
+    def status(visitor, forwarded):
+        headers = {"CF-Connecting-IP": visitor, "X-Forwarded-For": forwarded}
+        return client.post("/api/repo/tree", json={}, headers=headers).status_code
+
+    assert status("1.1.1.1", "5.5.5.5") == 422
+    # Changing X-Forwarded-For doesn't give the same visitor more requests.
+    assert status("1.1.1.1", "6.6.6.6") == 429
+    assert status("2.2.2.2", "5.5.5.5") == 422
+
+
 def test_health_check_is_not_limited(monkeypatch):
     monkeypatch.setattr(visitor_limiter, "max_uses", 0)
     assert client.get("/health").status_code == 200
